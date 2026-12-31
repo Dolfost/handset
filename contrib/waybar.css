@@ -1,0 +1,24 @@
+/* Colours for the modules of contrib/waybar.jsonc: dim when off, amber on the
+ * way, green when live, red when a stream gave up. */
+
+#custom-handset-camera.off,
+#custom-handset-mic.off {
+	color: #565f89;
+}
+
+#custom-handset-camera.connecting,
+#custom-handset-camera.retrying,
+#custom-handset-mic.connecting,
+#custom-handset-mic.retrying {
+	color: #e0af68;
+}
+
+#custom-handset-camera.live,
+#custom-handset-mic.live {
+	color: #9ece6a;
+}
+
+#custom-handset-camera.failed,
+#custom-handset-mic.failed {
+	color: #f7768e;
+}

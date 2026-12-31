@@ -1,0 +1,41 @@
+// Two waybar modules for handset, a camera and a microphone. Copy them into
+// the bar's config and add "custom/handset-camera" and "custom/handset-mic"
+// to a modules list; contrib/waybar.css colours them.
+//
+// `handset waybar` keeps running and prints a line on every change, so there
+// is no interval. `alt` and `class` are the stream's phase: off, connecting,
+// live, retrying, failed, or down while the daemon is not running. The icons
+// are from a Nerd Font.
+{
+	"custom/handset-camera": {
+		"format": "{icon}",
+		"format-icons": {
+			"off": "󰗟",
+			"connecting": "󰄀",
+			"retrying": "󰄀",
+			"live": "󰄀",
+			"failed": "󰗟",
+			"down": ""
+		},
+		"return-type": "json",
+		"exec": "handset waybar camera",
+		"on-click": "handset camera toggle",
+		"on-click-right": "handset menu"
+	},
+
+	"custom/handset-mic": {
+		"format": "{icon}",
+		"format-icons": {
+			"off": "󰍭",
+			"connecting": "󰍬",
+			"retrying": "󰍬",
+			"live": "󰍬",
+			"failed": "󰍭",
+			"down": ""
+		},
+		"return-type": "json",
+		"exec": "handset waybar mic",
+		"on-click": "handset mic toggle",
+		"on-click-right": "handset menu"
+	}
+}

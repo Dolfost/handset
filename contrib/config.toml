@@ -1,0 +1,66 @@
+# handset's config file: ~/.config/handset/config.toml, or
+# /etc/handset/config.toml for the whole machine. Every key is optional; the
+# values in the comments are the defaults. The daemon reads it at start.
+
+# A desktop notification when a stream gives up.
+# notify = true
+
+[device]
+# The phone's host name or address for adb over the network. Leave it out to
+# use the phone on the USB cable. A Tailscale name follows the phone from
+# network to network.
+address = "phone"
+# port = 5555
+# The USB serial from `adb devices`, when several phones are plugged in.
+# serial = "0123456789ABCDEF"
+
+[camera]
+# The v4l2loopback device to feed. Left out, it is the loopback device with
+# this label, or the only one there is.
+# sink = "/dev/video11"
+# label = "Phone Camera"
+# back, front or external; or the id of one camera from `handset cameras`.
+# facing = "back"
+# id = "3"
+# size = "1920x1080"
+# fps = 30
+# landscape, portrait, landscape-flipped or portrait-flipped: how the phone is
+# held, the sensor's frame being landscape.
+orientation = "portrait"
+# mirror = false
+# zoom = 1.0
+# torch = false
+# h264, h265 or av1: what the phone encodes with on the way over.
+# codec = "h264"
+# bit-rate = "16M"
+# Start the camera together with the daemon.
+# autostart = false
+# More arguments for scrcpy.
+# extra-args = []
+
+[mic]
+# mic, mic-unprocessed, mic-camcorder, mic-voice-recognition or
+# mic-voice-communication.
+# source = "mic"
+# The PipeWire node name and the name applications show.
+# name = "handset-mic"
+# description = "Phone Microphone"
+# codec = "opus"
+# bit-rate = "128K"
+# scrcpy's audio buffer in milliseconds: lower is less delay and more glitches.
+# buffer = 50
+# autostart = false
+# extra-args = []
+
+[retry]
+# Failed starts in a row before a stream gives up, and the longest pause
+# between them in seconds.
+# attempts = 6
+# max-delay = 15
+
+[menu]
+# The launcher for `handset menu` and the option it takes the prompt with.
+# Left out, the first installed of walker, fuzzel, rofi, wofi, tofi, bemenu
+# and dmenu is used.
+# command = ["rofi", "-dmenu", "-i"]
+# prompt-flag = "-p"

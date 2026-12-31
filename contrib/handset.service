@@ -1,0 +1,21 @@
+# The handset daemon as a user service.
+#
+#   cp contrib/handset.service ~/.config/systemd/user/
+#   systemctl --user enable --now handset.service
+#
+# It needs handset, scrcpy, adb and pw-loopback on the PATH of user services.
+# With handset somewhere else, such as ~/.cargo/bin, give ExecStart the full
+# path.
+
+[Unit]
+Description=handset, the phone as a webcam and a microphone
+Documentation=https://github.com/Dolfost/handset
+After=pipewire.service
+
+[Service]
+ExecStart=handset daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
