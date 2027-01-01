@@ -59,6 +59,36 @@ fn usb(device: &Device) -> Result<Option<String>> {
     })
 }
 
+/// Whether the phone has access to a sensor switched off (the "Camera access"
+/// and "Mic access" quick settings): 2 is the camera, 1 the microphone. `None`
+/// when the phone does not say.
+pub fn sensor_blocked(serial: &str, sensor: u32) -> Option<bool> {
+    let out = run::capture(
+        Command::new(program()).args(["-s", serial, "shell", "dumpsys", "sensor_privacy"]),
+        Duration::from_secs(4),
+    )
+    .ok()?;
+    out.success.then(|| parse_sensor_blocked(&out.text, sensor))?
+}
+
+/// From `dumpsys sensor_privacy`, which lists the sensors whose switch has
+/// ever been touched; a `state_type` of 1 is privacy on, the sensor blocked.
+fn parse_sensor_blocked(text: &str, sensor: u32) -> Option<bool> {
+    if !text.contains("SENSOR PRIVACY MANAGER STATE") {
+        return None;
+    }
+    let mut current = None;
+    let mut blocked = false;
+    for line in text.lines().map(str::trim) {
+        if let Some(number) = line.strip_prefix("sensor=") {
+            current = number.parse::<u32>().ok();
+        } else if current == Some(sensor) && line == "state_type=1" {
+            blocked = true;
+        }
+    }
+    Some(blocked)
+}
+
 /// Gets the phone answering on adb and returns the serial to give scrcpy.
 ///
 /// adb listens on the network only after `adb tcpip`, which a reboot of the
@@ -109,6 +139,21 @@ mod tests {
 			emulator-5554\tdevice\n\
 			0123456789\tunauthorized\n\n";
         assert_eq!(usb_devices(text), ["MRPRQCV4BMNJ8XUS"]);
+    }
+
+    #[test]
+    fn sensor_privacy_is_read_per_sensor() {
+        let dump = |camera: u32| {
+            format!(
+                "SENSOR PRIVACY MANAGER STATE (dumpsys sensor_privacy)\n{{\n  users={{\n    user_id=0\n    sensors={{\n      \
+				 sensor=1\n      toggles={{\n        toggle_type=1\n        state_type=2\n      }}\n      \
+				 sensor=2\n      toggles={{\n        toggle_type=1\n        state_type={camera}\n      }}\n    }}\n  }}\n}}\n"
+            )
+        };
+        assert_eq!(parse_sensor_blocked(&dump(1), 2), Some(true));
+        assert_eq!(parse_sensor_blocked(&dump(1), 1), Some(false));
+        assert_eq!(parse_sensor_blocked(&dump(2), 2), Some(false));
+        assert_eq!(parse_sensor_blocked("error: closed", 2), None);
     }
 
     #[test]

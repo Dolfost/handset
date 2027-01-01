@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 - 2027-01-01
+
+- A stream whose sensor is switched off on the phone (the "Camera access" and "Mic access" quick settings) is shown as `blocked` instead of live, with a notification, and starts by itself when the switch is back on. That makes the tiles an off switch on the phone's side.
+
 ## 0.2.0 - 2027-01-01
 
 - `handset screen` opens the phone's screen in a window through scrcpy, on the configured phone and with adb brought up like for the streams; arguments after it go to scrcpy, and `[screen] extra-args` in the config file holds the ones to give every time.

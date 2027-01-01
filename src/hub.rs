@@ -307,14 +307,32 @@ impl Hub {
             inner.config.notify != Some(false)
         };
         eprintln!("handset: {kind}: giving up: {reason}");
-        if notify && run::installed("notify-send") {
+        if notify {
+            self.notify(&format!("{} stopped", kind.title()), &reason);
+        }
+        self.phase(kind, Phase::Failed, Some(reason));
+    }
+
+    /// The phone has the sensor switched off; the stream waits for it.
+    pub fn block(&self, kind: Kind, reason: &str) {
+        let notify = {
+            let mut inner = self.lock();
+            inner.slot(kind).status.phase != Phase::Blocked && inner.config.notify != Some(false)
+        };
+        if notify {
+            self.notify(&format!("{} blocked", kind.title()), reason);
+        }
+        self.phase(kind, Phase::Blocked, Some(reason.to_string()));
+    }
+
+    fn notify(&self, title: &str, body: &str) {
+        if run::installed("notify-send") {
             let _ = Command::new("notify-send")
-                .args(["--app-name=handset", "--icon=camera-web", &format!("{} stopped", kind.title()), &reason])
+                .args(["--app-name=handset", "--icon=camera-web", title, body])
                 .stdin(Stdio::null())
                 .spawn()
                 .and_then(|mut child| child.wait());
         }
-        self.phase(kind, Phase::Failed, Some(reason));
     }
 
     pub fn video_device(&self, device: String) {

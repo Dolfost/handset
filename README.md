@@ -20,6 +20,7 @@ handset menu                # or pick them in your launcher
 - **Options change while streaming**, from the command line or from a menu in walker, fuzzel, rofi, wofi, tofi, bemenu or dmenu. The menu offers what the phone reports: its cameras, their sizes, frame rates and zoom ranges.
   Changes are remembered across restarts.
 - **Recovers on its own**: a stream that ends (the phone's face unlock takes the camera, the Wi-Fi hiccups) is started again, and gives up with the reason and a notification only after several failures in a row.
+- **Can be cut off from the phone**: with "Camera access" or "Mic access" switched off in the phone's quick settings the stream stops and shows as blocked, and it starts again when the switch is back on.
 - **Turns adb over the network back on** after the phone reboots, as soon as the phone is on the cable.
 - **The screen** in a window with `handset screen`, for the apps that only exist on the phone.
 - **Status bar modules** for waybar that follow the daemon instead of polling it, and JSON for anything else.
@@ -136,7 +137,7 @@ mic     off
 video   /dev/video11
 ```
 
-A stream is `off`, `connecting`, `live`, `retrying` after it ended on its own, or `failed` once it gave up; `on` or `toggle` tries a failed one again.
+A stream is `off`, `connecting`, `live`, `retrying` after it ended on its own, `blocked` while the phone has the camera or the microphone switched off, or `failed` once it gave up; `on` or `toggle` tries a failed one again.
 
 ### Options
 
@@ -206,12 +207,12 @@ The menu has an entry for it too, and it runs alongside the camera and the micro
 
 ### Status bars
 
-[contrib/waybar.jsonc](contrib/waybar.jsonc) and [contrib/waybar.css](contrib/waybar.css) have a camera and a microphone module for waybar: dim when off, amber on the way, green when live, red when failed; a click toggles the stream and a right click opens the menu.
+[contrib/waybar.jsonc](contrib/waybar.jsonc) and [contrib/waybar.css](contrib/waybar.css) have a camera and a microphone module for waybar: dim when off, amber on the way, green when live, red when blocked or failed; a click toggles the stream and a right click opens the menu.
 
 ```jsonc
 "custom/handset-camera": {
 	"format": "{icon}",
-	"format-icons": { "off": "󰗟", "connecting": "󰄀", "retrying": "󰄀", "live": "󰄀", "failed": "󰗟", "down": "" },
+	"format-icons": { "off": "󰗟", "connecting": "󰄀", "retrying": "󰄀", "live": "󰄀", "blocked": "󰗟", "failed": "󰗟", "down": "" },
 	"return-type": "json",
 	"exec": "handset waybar camera",
 	"on-click": "handset camera toggle",
@@ -249,6 +250,7 @@ What `handset set` and the menu change is kept in `~/.local/state/handset/state.
 ## Notes
 
 - **The camera stops for a moment when the phone is unlocked by face.** Face unlock takes the camera away from scrcpy; handset starts the stream again within seconds. Unlocking by fingerprint or turning face unlock off avoids the gap.
+- **To stop a stream from the phone**, add the "Camera access" and "Mic access" tiles to its quick settings (Android 12 and newer). handset asks the phone every few seconds whether they are off; without asking there is no telling, since a blocked camera sends black frames and a blocked microphone silence.
 - **The microphone lags a little**: scrcpy buffers 50 ms, and the network adds its own. `mic.buffer` trades delay for glitches. It is fine for calls and too much for monitoring yourself.
 - **Applications see a "Phone Microphone" source and a "Phone Microphone (from the phone)" output.** The output is where scrcpy plays; do not pick it as your speakers.
 - **An application shows a frozen or black camera after an option changed.** Some keep the old stream when the size changes under them; turn the camera off and on in the application.

@@ -93,6 +93,7 @@ fn stream_label(kind: Kind, status: &Status) -> String {
         Phase::Off => format!("{name}: off - turn on"),
         Phase::Failed => format!("{name}: failed{detail} - try again"),
         Phase::Live => format!("{name}: live{detail} - turn off"),
+        Phase::Blocked => format!("{name}: blocked{detail} - turn off"),
         Phase::Connecting | Phase::Retrying => format!("{name}: {}{detail} - cancel", stream.phase.as_str()),
     }
 }

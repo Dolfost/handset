@@ -4,7 +4,7 @@
 //
 // `handset waybar` keeps running and prints a line on every change, so there
 // is no interval. `alt` and `class` are the stream's phase: off, connecting,
-// live, retrying, failed, or down while the daemon is not running. The icons
+// live, retrying, blocked, failed, or down while the daemon is not running. The icons
 // are from a Nerd Font.
 {
 	"custom/handset-camera": {
@@ -13,6 +13,7 @@
 			"off": "󰗟",
 			"connecting": "󰄀",
 			"retrying": "󰄀",
+			"blocked": "󰗟",
 			"live": "󰄀",
 			"failed": "󰗟",
 			"down": ""
@@ -29,6 +30,7 @@
 			"off": "󰍭",
 			"connecting": "󰍬",
 			"retrying": "󰍬",
+			"blocked": "󰍭",
 			"live": "󰍬",
 			"failed": "󰍭",
 			"down": ""

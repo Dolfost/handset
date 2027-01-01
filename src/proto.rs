@@ -22,6 +22,22 @@ impl Kind {
         }
     }
 
+    /// Android's number for the sensor behind the stream, in its sensor
+    /// privacy service.
+    pub fn sensor(self) -> u32 {
+        match self {
+            Self::Camera => 2,
+            Self::Mic => 1,
+        }
+    }
+
+    pub fn sensor_name(self) -> &'static str {
+        match self {
+            Self::Camera => "camera",
+            Self::Mic => "microphone",
+        }
+    }
+
     pub fn title(self) -> &'static str {
         match self {
             Self::Camera => "Phone camera",
@@ -94,6 +110,9 @@ pub enum Phase {
     Live,
     /// The stream ended on its own and is about to be started again.
     Retrying,
+    /// Camera or microphone access is switched off on the phone. Starts by
+    /// itself when it is back on.
+    Blocked,
     /// Gave up; `on` or `toggle` tries again.
     Failed,
 }
@@ -105,13 +124,14 @@ impl Phase {
             Self::Connecting => "connecting",
             Self::Live => "live",
             Self::Retrying => "retrying",
+            Self::Blocked => "blocked",
             Self::Failed => "failed",
         }
     }
 
     /// Whether the stream is on or on its way there.
     pub fn running(self) -> bool {
-        matches!(self, Self::Connecting | Self::Live | Self::Retrying)
+        matches!(self, Self::Connecting | Self::Live | Self::Retrying | Self::Blocked)
     }
 }
 

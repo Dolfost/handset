@@ -19,6 +19,12 @@ use crate::{adb, run, scrcpy, v4l2};
 /// longer count.
 const STABLE: Duration = Duration::from_secs(30);
 
+/// How often the phone is asked whether the camera or the microphone is
+/// switched off on it. Nothing else tells: a blocked camera stops sending
+/// frames to the scrcpy that had it and sends black ones to the next, and a
+/// blocked microphone sends silence.
+const BLOCK_CHECK: Duration = Duration::from_secs(3);
+
 enum End {
     /// Stopped because it was turned off, or has to restart with new options.
     Stopped,
@@ -28,6 +34,8 @@ enum End {
     Unreachable(String),
     /// scrcpy ended on its own, after being live for some time or never.
     Died { reason: String, live: Option<Duration> },
+    /// Access to the camera or the microphone is switched off on the phone.
+    Blocked { serial: String },
 }
 
 pub fn supervise(hub: Arc<Hub>, kind: Kind) {
@@ -82,6 +90,19 @@ pub fn supervise(hub: Arc<Hub>, kind: Kind) {
                 continue;
             }
             End::Unreachable(reason) => (reason, None),
+            // Not a failure: the stream waits until the switch is back on.
+            End::Blocked { serial } => {
+                let reason = format!("{} access is switched off on the phone", kind.sensor_name());
+                eprintln!("handset: {kind}: {reason}; waiting");
+                hub.block(kind, &reason);
+                while hub.current(kind, epoch) && adb::sensor_blocked(&serial, kind.sensor()) == Some(true) {
+                    hub.pause(kind, epoch, BLOCK_CHECK);
+                }
+                if !hub.current(kind, epoch) {
+                    hub.stopped(kind);
+                }
+                continue;
+            }
             End::Died { reason, live } => (reason, live),
         };
 
@@ -113,6 +134,9 @@ fn run(hub: &Hub, kind: Kind, epoch: u64, config: &Config, mut mic: Option<&mut 
     };
     if !hub.current(kind, epoch) {
         return End::Stopped;
+    }
+    if adb::sensor_blocked(&serial, kind.sensor()) == Some(true) {
+        return End::Blocked { serial };
     }
 
     let mut command = Command::new(scrcpy::program());
@@ -165,6 +189,7 @@ fn run(hub: &Hub, kind: Kind, epoch: u64, config: &Config, mut mic: Option<&mut 
     let mut reason: Option<String> = None;
     let mut live_since: Option<Instant> = None;
     let mut probe_at = started;
+    let mut block_check_at = started + BLOCK_CHECK;
     loop {
         note_complaints(&incoming, &mut reason);
 
@@ -191,6 +216,13 @@ fn run(hub: &Hub, kind: Kind, epoch: u64, config: &Config, mut mic: Option<&mut 
             };
         }
 
+        if Instant::now() >= block_check_at {
+            if adb::sensor_blocked(&serial, kind.sensor()) == Some(true) {
+                run::stop(&mut child);
+                return End::Blocked { serial };
+            }
+            block_check_at = Instant::now() + BLOCK_CHECK;
+        }
         if live_since.is_none() && Instant::now() >= probe_at {
             probe_at = Instant::now() + Duration::from_millis(400);
             let live = match kind {
