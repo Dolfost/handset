@@ -19,6 +19,7 @@ pub struct Config {
     pub mic: Mic,
     pub retry: Retry,
     pub menu: Menu,
+    pub screen: Screen,
     /// Send a desktop notification when a stream gives up.
     pub notify: Option<bool>,
 }
@@ -141,6 +142,14 @@ pub struct Menu {
     pub command: Vec<String>,
     /// The option of that launcher that takes the prompt text.
     pub prompt_flag: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields, rename_all = "kebab-case")]
+pub struct Screen {
+    /// Arguments `handset screen` always gives scrcpy, such as
+    /// `["--turn-screen-off"]`.
+    pub extra_args: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]

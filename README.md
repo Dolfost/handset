@@ -21,6 +21,7 @@ handset menu                # or pick them in your launcher
   Changes are remembered across restarts.
 - **Recovers on its own**: a stream that ends (the phone's face unlock takes the camera, the Wi-Fi hiccups) is started again, and gives up with the reason and a notification only after several failures in a row.
 - **Turns adb over the network back on** after the phone reboots, as soon as the phone is on the cable.
+- **The screen** in a window with `handset screen`, for the apps that only exist on the phone.
 - **Status bar modules** for waybar that follow the daemon instead of polling it, and JSON for anything else.
 - Works over **Tailscale** or any other network where the phone has a name or an address.
 
@@ -118,6 +119,7 @@ handset camera [on|off|toggle|restart]   # toggle is the default; `cam` works to
 handset mic [on|off|toggle|restart]
 handset status                           # what the streams are doing
 handset menu                             # streams and options in a launcher
+handset screen [SCRCPY ARGS]             # the phone's screen in a window
 handset cameras [--sizes]                # the phone's cameras
 handset get [KEY]                        # the options and their values
 handset set KEY VALUE                    # or several: KEY=VALUE KEY=VALUE
@@ -182,6 +184,25 @@ Bound to a key in Hyprland:
 bind = SUPER, P, exec, handset menu
 bind = SUPER SHIFT, P, exec, handset camera toggle
 ```
+
+### The screen
+
+`handset screen` opens the phone's screen in a window, with the keyboard and the mouse working in it, on the phone from the config file and with adb brought up the same way as for the streams.
+It is plain scrcpy from there on, so its options and shortcuts apply, and anything after `screen` is passed to it:
+
+```sh
+handset screen --turn-screen-off          # mirror with the phone's display dark
+handset screen --new-display --start-app=org.mozilla.firefox   # one app in a window of its own
+```
+
+Arguments to give every time go in the config file:
+
+```toml
+[screen]
+extra-args = ["--turn-screen-off", "--stay-awake"]
+```
+
+The menu has an entry for it too, and it runs alongside the camera and the microphone.
 
 ### Status bars
 

@@ -85,6 +85,12 @@ enum Cmd {
     },
     /// Pick a stream or an option in a launcher (walker, fuzzel, rofi, ...)
     Menu,
+    /// Open the phone's screen in a window, with the keyboard and the mouse working in it
+    Screen {
+        /// More arguments for scrcpy, such as --turn-screen-off or --new-display
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true, value_name = "SCRCPY ARGS")]
+        args: Vec<String>,
+    },
     /// Follow a stream as a waybar custom module
     Waybar {
         #[arg(value_enum)]
@@ -171,8 +177,25 @@ fn main_inner() -> Result<()> {
             Ok(())
         }
         Cmd::Menu => menu::run(&mut Client::connect()?),
+        Cmd::Screen { args } => screen(&args),
         Cmd::Waybar { stream } => waybar(stream),
     }
+}
+
+/// Replaces this process with a scrcpy that mirrors the phone. It needs no
+/// daemon: the config file says which phone, and adb is brought up the same
+/// way as for the streams.
+fn screen(args: &[String]) -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    let explicit = std::env::var_os("HANDSET_CONFIG").filter(|path| !path.is_empty()).map(PathBuf::from);
+    let (config, _) = config::load(explicit.as_deref())?;
+    let serial = adb::ensure(&config.device, &|step| eprintln!("handset: {step}"))?;
+    let error = std::process::Command::new(scrcpy::program())
+        .arg(format!("--serial={serial}"))
+        .args(&config.screen.extra_args)
+        .args(args)
+        .exec();
+    Err(anyhow::Error::new(error).context(format!("cannot run {}", scrcpy::program())))
 }
 
 fn stream(kind: Kind, action: Action) -> Result<()> {

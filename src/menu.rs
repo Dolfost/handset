@@ -78,6 +78,7 @@ enum Entry {
     Zoom,
     Torch,
     MicSource,
+    Screen,
     Reset,
 }
 
@@ -120,6 +121,7 @@ fn entries(status: &Status, cameras: &[CameraInfo]) -> Vec<(String, Entry)> {
         (format!("Zoom: {}", zoom_label(setting("camera.zoom"))), Entry::Zoom),
         (format!("Torch: {}", setting("camera.torch")), Entry::Torch),
         (format!("Microphone source: {}", setting("mic.source")), Entry::MicSource),
+        ("Screen: open in a window".into(), Entry::Screen),
     ];
     if !status.changed.is_empty() {
         entries.push(("Reset the options to the config file".into(), Entry::Reset));
@@ -222,6 +224,11 @@ pub fn run(client: &mut Client) -> Result<()> {
         let key = match entry {
             Entry::Stream(kind) => {
                 client.request(&Request::Stream { stream: *kind, action: Action::Toggle })?;
+                return Ok(());
+            }
+            Entry::Screen => {
+                // Left running on its own; the menu is done.
+                Command::new(std::env::current_exe()?).arg("screen").stdin(Stdio::null()).spawn()?;
                 return Ok(());
             }
             Entry::Reset => {
@@ -375,6 +382,6 @@ mod tests {
         status.mic.phase = Phase::Failed;
         status.mic.detail = Some("no phone".into());
         assert_eq!(stream_label(Kind::Mic, &status), "Microphone: failed (no phone) - try again");
-        assert_eq!(entries(&status, &[]).len(), 10);
+        assert_eq!(entries(&status, &[]).len(), 11);
     }
 }

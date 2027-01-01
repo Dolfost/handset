@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2027-01-01
+
+- `handset screen` opens the phone's screen in a window through scrcpy, on the configured phone and with adb brought up like for the streams; arguments after it go to scrcpy, and `[screen] extra-args` in the config file holds the ones to give every time.
+- The menu has a "Screen" entry.
+
 ## 0.1.0 - 2027-01-01
 
 The first release.

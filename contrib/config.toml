@@ -58,6 +58,11 @@ orientation = "portrait"
 # attempts = 6
 # max-delay = 15
 
+[screen]
+# Arguments `handset screen` always gives scrcpy: --turn-screen-off keeps the
+# phone dark while it is mirrored, --stay-awake keeps it from sleeping.
+# extra-args = ["--turn-screen-off"]
+
 [menu]
 # The launcher for `handset menu` and the option it takes the prompt with.
 # Left out, the first installed of walker, fuzzel, rofi, wofi, tofi, bemenu
